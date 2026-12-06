@@ -17,7 +17,7 @@ Gem::Specification.new do |spec|
   spec.license       = "MIT"
   spec.metadata["rubygems_mfa_required"] = "true"
 
-  spec.files         = `git ls-files -z`.split("\x0")
+  spec.files         = `git ls-files -z lib sig CHANGELOG.md LICENSE README.md`.split("\x0")
   spec.require_paths = ["lib"]
 
   spec.required_ruby_version = ">= 3.2"
