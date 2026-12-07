@@ -516,6 +516,24 @@ describe Retriable do
         expect(@tries).to eq(intervals.size + 1)
       end
 
+      it "snapshots custom intervals before retry callbacks mutate them" do
+        intervals = [0.1, 0.2]
+        observed_intervals = []
+        on_retry = proc do |_exception, _try, _elapsed_time, next_interval|
+          observed_intervals << next_interval
+          intervals.shift
+        end
+
+        expect do
+          described_class.retriable(intervals: intervals, on_retry: on_retry) do
+            increment_tries_with_exception
+          end
+        end.to raise_error(StandardError)
+
+        expect(observed_intervals).to eq([0.1, 0.2, nil])
+        expect(@tries).to eq(3)
+      end
+
       it "intervals option overrides tries, base_interval, max_interval, rand_factor, and multiplier" do
         # Even though we specify tries: 10, base_interval: 1.0, max_interval: 100.0,
         # rand_factor: 0.8, and multiplier: 2.0, the explicit intervals should take precedence
@@ -701,6 +719,25 @@ describe Retriable do
       end.to raise_error(StandardError)
 
       expect(@tries).to eq(2)
+    end
+
+    it "stops before another attempt when sleep overshoots max elapsed time" do
+      described_class.configure { |c| c.sleep_disabled = false }
+      clock = 0.0
+      give_up_reason = nil
+      allow(Process).to receive(:clock_gettime).with(Process::CLOCK_MONOTONIC) { clock }
+      allow(described_class).to receive(:sleep) { clock = 2.0 }
+
+      expect do
+        described_class.retriable(
+          intervals: [0.5],
+          max_elapsed_time: 1.0,
+          on_give_up: proc { |_exception, _try, _elapsed_time, _interval, reason| give_up_reason = reason },
+        ) { increment_tries_with_exception }
+      end.to raise_error(StandardError)
+
+      expect(@tries).to eq(1)
+      expect(give_up_reason).to eq(:max_elapsed_time)
     end
 
     it "does not count skipped sleep intervals against max elapsed time" do

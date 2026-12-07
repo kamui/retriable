@@ -54,7 +54,7 @@ Retriable.configure { |c| c.sleep_disabled = true } # do this instead
 
 Test setup files such as `spec_helper` and `rails_helper` are the likeliest
 place this bites. For the full 4.x to 5.x and 3.x to 4.0 guides, see
-[docs/migration.md](docs/migration.md).
+[docs/migration.md](https://github.com/kamui/retriable/blob/main/docs/migration.md).
 
 ## Installation
 
@@ -130,7 +130,7 @@ Here are the available options, in some vague order of relevance to most common 
 | **`sleep_disabled`**   | `false`           | When true, disable exponential backoff and attempt retries immediately.                                                                                                                                          |
 | **`base_interval`**    | `0.5`             | The initial interval in seconds between tries.                                                                                                                                                                   |
 | **`max_elapsed_time`** | `900` (15 min)    | The maximum amount of total time in seconds that code is allowed to keep being retried. Set to `nil` to disable the time limit and retry based solely on `tries`.                                                |
-| **`max_interval`**     | `60`              | The maximum interval in seconds that any individual retry can reach.                                                                                                                                             |
+| **`max_interval`**     | `60`              | Caps the interval before `rand_factor` is applied. A randomized interval may reach `max_interval * (1 + rand_factor)`.                                                                                           |
 | **`multiplier`**       | `1.5`             | Each successive interval grows by this factor. A multipler of 1.5 means the next interval will be 1.5x the current interval.                                                                                     |
 | **`rand_factor`**      | `0.5`             | The percentage to randomize the next retry interval time. The next interval calculation is `randomized_interval = retry_interval * (random value in range [1 - randomization_factor, 1 + randomization_factor])` |
 | **`intervals`**        | `nil`             | Skip generated intervals and provide your own array of intervals in seconds. [Read more](#custom-interval-array).                                                                                                |
@@ -283,7 +283,7 @@ undefined retry behavior. If options must be computed, build the hash before
 calling `#with_override` and do not retain a reference you will later mutate.
 
 For test-integration patterns (RSpec `around`, helper methods, Minitest, etc.),
-see [docs/testing.md](docs/testing.md).
+see [docs/testing.md](https://github.com/kamui/retriable/blob/main/docs/testing.md).
 
 ### Example Usage
 
@@ -432,7 +432,7 @@ Retriable.retriable(on_give_up: do_this_when_retries_stop) do
 end
 ```
 
-When the reason is `:tries_exhausted`, `next_interval` is `nil` because there is no next retry. When the reason is `:max_elapsed_time`, `next_interval` is the interval that would have been slept before the next try. This reason means the next retry would exceed `max_elapsed_time`, not necessarily that the elapsed time has already exceeded it.
+When the reason is `:tries_exhausted`, `next_interval` is `nil` because there is no next retry. When the reason is `:max_elapsed_time`, `next_interval` is the interval associated with the prevented next try. Retriable may detect this before sleeping, when the projected elapsed time would exceed the limit, or after sleeping, if the scheduler or a custom sleep overshoots it. In the first case the interval has not been slept; in the second it has already elapsed.
 
 If both `:on_retry` and `:on_give_up` are configured, `:on_retry` still runs first for the final rescued retriable exception. This preserves the existing behavior that `:on_retry` runs whenever Retriable rescues an exception that matches its retry rules.
 
@@ -545,7 +545,7 @@ every example in `with_override(tries: 1, base_interval: 0)`.
 
 For Rails integration, opting out of the override for specific tests, and
 overriding configured contexts in tests, see
-[docs/testing.md](docs/testing.md).
+[docs/testing.md](https://github.com/kamui/retriable/blob/main/docs/testing.md).
 
 ## Credits
 
