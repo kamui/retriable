@@ -1,5 +1,15 @@
 # HEAD
 
+### Bug fixes
+
+- When Retriable generates intervals, a `max_interval` and `rand_factor` whose
+  randomized upper bound overflows to `Infinity` now raise `ArgumentError`
+  before the block runs. Previously they could raise `Errno::EDOM` partway
+  through retrying. Behavior change: configurations that never reached the cap,
+  such as `max_interval: Float::MAX` with the default `rand_factor` and small
+  intervals, used to work and are now rejected.
+  ([#165](https://github.com/kamui/retriable/pull/165))
+
 ## 5.0.1
 
 ### Bug fixes
