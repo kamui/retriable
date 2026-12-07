@@ -9,6 +9,24 @@
   such as `max_interval: Float::MAX` with the default `rand_factor` and small
   intervals, used to work and are now rejected.
   ([#165](https://github.com/kamui/retriable/pull/165))
+- `max_elapsed_time` is now checked again after each retry sleep. If the sleep
+  overran the limit, Retriable calls `on_give_up` with `:max_elapsed_time` and
+  re-raises the last exception instead of starting another attempt.
+  ([#160](https://github.com/kamui/retriable/pull/160))
+- Custom `intervals` are now copied when a retriable call starts, so mutating the
+  array during the call, for example from a callback, no longer changes that
+  call's retry schedule.
+  ([#158](https://github.com/kamui/retriable/pull/158))
+- Non-real `Numeric` values such as `Complex` are now rejected with
+  `ArgumentError` wherever a timing value is validated.
+  ([#159](https://github.com/kamui/retriable/pull/159))
+
+### Packaging
+
+- The gem now contains only `lib/`, `sig/`, `README.md`, `CHANGELOG.md`, and
+  `LICENSE`. Specs, `docs/`, and other repository files are no longer shipped,
+  and links to `docs/` from the README and CHANGELOG now point to GitHub.
+  ([#164](https://github.com/kamui/retriable/pull/164))
 
 ## 5.0.1
 
