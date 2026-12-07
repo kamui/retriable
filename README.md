@@ -54,7 +54,7 @@ Retriable.configure { |c| c.sleep_disabled = true } # do this instead
 
 Test setup files such as `spec_helper` and `rails_helper` are the likeliest
 place this bites. For the full 4.x to 5.x and 3.x to 4.0 guides, see
-[docs/migration.md](docs/migration.md).
+[docs/migration.md](https://github.com/kamui/retriable/blob/main/docs/migration.md).
 
 ## Installation
 
@@ -283,7 +283,7 @@ undefined retry behavior. If options must be computed, build the hash before
 calling `#with_override` and do not retain a reference you will later mutate.
 
 For test-integration patterns (RSpec `around`, helper methods, Minitest, etc.),
-see [docs/testing.md](docs/testing.md).
+see [docs/testing.md](https://github.com/kamui/retriable/blob/main/docs/testing.md).
 
 ### Example Usage
 
@@ -545,7 +545,7 @@ every example in `with_override(tries: 1, base_interval: 0)`.
 
 For Rails integration, opting out of the override for specific tests, and
 overriding configured contexts in tests, see
-[docs/testing.md](docs/testing.md).
+[docs/testing.md](https://github.com/kamui/retriable/blob/main/docs/testing.md).
 
 ## Credits
 
